@@ -482,6 +482,29 @@ describe('request library', () => {
 			expect(cache.size).toBe(1);
 		});
 
+		it('should not cache a failed GET, so a retry fetches again', async () => {
+			global.fetch = mock()
+				.mockResolvedValueOnce({
+					status: 500,
+					headers: new Map([['content-type', 'application/json']]),
+					json: () => Promise.resolve({ error: 'Server error' }),
+					text: () => Promise.resolve(''),
+				})
+				.mockResolvedValueOnce({
+					status: 200,
+					headers: new Map([['content-type', 'application/json']]),
+					json: () => Promise.resolve({ data: 'users' }),
+					text: () => Promise.resolve(''),
+				});
+
+			const failed = await GET('/users', { apiId: 'users' });
+			const retried = await GET('/users', { apiId: 'users' });
+
+			expect(failed.status).toBe('error');
+			expect(retried.status).toBe('success');
+			expect(global.fetch.mock.calls.length).toBe(2);
+		});
+
 		it('should refetch subscriptions on invalidation', async () => {
 			const onResponse = mock();
 

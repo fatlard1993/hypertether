@@ -522,7 +522,8 @@ export const createClient = () => {
 
 			// ── Cache write + invalidation ────────────────────────────────────────
 			if (result.status === 'success' && invalidates) processInvalidation();
-			if (useCache) writeCache();
+			// A failure isn't kept: a retry fetches again, and a failed refetch leaves the last good copy in place
+			if (useCache && result.status === 'success') writeCache();
 
 			// ── Notify + cleanup ──────────────────────────────────────────────────
 			// Wire subscription identity back onto the result for subscriber refetches,
