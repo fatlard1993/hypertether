@@ -1,4 +1,4 @@
-# hypertether
+# <img src="./icon.svg" width="32" alt=""> hypertether
 
 The data layer for framework-free JavaScript. Reactive subscriptions, automatic cache invalidation, and pagination, built on `fetch`. Zero dependencies.
 
